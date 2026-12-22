@@ -3,7 +3,7 @@
 #
 # - test/ 의 테스트를 이름으로 찾아 동시에 돌린다. 새 test-*.sh·test-*.mjs 는 자동으로 포함된다.
 # - 테스트마다 빈 HOME 을 줘서 실제 ~/.claude·~/.jobstack 을 건드리지 않는다.
-# - 하나라도 실패하면 1 로 끝나고, 실패한 테스트의 출력 끝부분을 마지막에 보여 준다.
+# - 하나라도 실패하면 1 로 끝나고, 실패한 항목과 출력 끝부분을 마지막에 보여 준다.
 # - run-integration-test.sh 는 같은 테스트를 하나씩 다시 돌려 느리므로 CI 에 맡긴다.
 #   run-evals.sh 는 API 비용이 들어 넣지 않는다.
 # 동시 실행 수는 CHECK_JOBS 로 바꾼다.
@@ -61,7 +61,10 @@ done <"$WORK/list"
 
 if [ -n "$failed" ]; then
   for name in $failed; do
-    echo; echo "--- $name"; tail -n 15 "$WORK/$name.log" 2>/dev/null
+    echo; echo "--- $name"
+    # 실패한 항목이 출력 중간에 묻히지 않게 먼저 보여 준다
+    grep -F '[FAIL]' "$WORK/$name.log" 2>/dev/null | head -n 10
+    echo "  (출력 끝부분)"; tail -n 8 "$WORK/$name.log" 2>/dev/null
   done
   echo; echo "[FAIL] 실패:${failed}"
   exit 1

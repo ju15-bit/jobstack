@@ -1,5 +1,57 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/scripts/check.sh)",
+      "Edit(/test/test-ai-verification.sh)",
+      "Edit(/.github/workflows/**)",
+      "Bash(git reset --hard *)",
+      "Bash(git reset * --hard *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout * -- *)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -f *)",
+      "Bash(git switch -f *)",
+      "Bash(git switch --discard-changes *)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Bash(git branch -D *)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f *)",
+      "Bash(git push *--force*)",
+      "Bash(git push * +*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(git push *tags*)",
+      "Bash(git push *thesun4sky*)",
+      "Bash(git push upstream *)",
+      "Bash(git tag *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh release *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api *merge*)",
+      "Bash(gh api *dispatches*)",
+      "Bash(gh api *releases*)",
+      "Bash(gh api *git/refs*)",
+      "Bash(gh api *git/tags*)",
+      "Bash(gh api *DELETE*)",
+      "mcp__github__merge_pull_request",
+      "mcp__github__enable_pr_auto_merge",
+      "Bash(*bin/release.sh*)",
+      "Bash(*jobstack-cron install*)",
+      "Bash(*jobstack-cron uninstall*)"
+    ]
+  },
   "hooks": {
     "Stop": [
       {
@@ -7,7 +59,9 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ],
             "timeout": 600,
             "statusMessage": "scripts/check.sh 실행"
           }
