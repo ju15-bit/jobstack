@@ -6,6 +6,19 @@ on:
   pull_request:
 
 jobs:
+  check:
+    # 클라우드 세션이 끝내기 전에 돌리는 것과 같은 검사. main 보호 규칙에서 이 이름을 필수로 건다
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash scripts/check.sh
+
   lint-and-test:
     runs-on: ubuntu-latest
     steps:

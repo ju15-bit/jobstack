@@ -11,9 +11,9 @@
 - `allowed-tools` 의 서브에이전트 도구는 `Agent` 와 `Task` 를 함께 적는다(공식 문서 표기는 `Agent`, 2.1.259 헤드리스 init 이벤트는 `Task` 로 노출). 도구명 오타는 `test/test-skill-size.sh --frontmatter` 가 잡는다
 - 참조 규칙: `${CLAUDE_SKILL_DIR}` 뒤에는 스킬 디렉토리 안쪽 경로만 온다(`references/…`, `scripts/…`). `..` 은 심링크 설치에서 Read 가 실패하므로 금지. bin 스크립트는 `$_JS_BIN` 으로 부른다
 - Bash 스니펫은 첫 줄에 `. "${JOBSTACK_STATE_DIR:-$HOME/.jobstack}/env.sh"` 를 두어 `$_JS_STATE`·`$_JS_BIN`·`$TODAY` 를 불러온다. env.sh 는 `JOBSTACK_STATE_DIR` 도 export 하므로 bin 스크립트가 같은 상태 디렉토리를 쓴다
-- 봇(jobclaw) 전용 출력 규칙(`[IMAGE_PROMPT:]`, `[CHOICES]`, `[OUTPUT_FILE:]`)은 SKILL.md 본문이 아니라 `templates/bot-protocol.md` + `templates/bot/{skill}.md` 에 둔다
+- 봇(jobclaw) 전용 출력 규칙(`[IMAGE_PROMPT:]`, `[CHOICES]`, `[OUTPUT_FILE:]`)은 SKILL.md 본문이 아니라 `templates/bot-protocol.md` + `templates/bot/{skill}.md` 에 둔다. 본문에 쓰면 CLI 사용자에게도 마커가 그대로 보인다
 - 공유 템플릿: `templates/` (guardrails, voice, ask-user-question, completion-status, experience-methods, humanize-check, three-docs-guide, bot-protocol)
-- 상태 관리: `~/.jobstack/` (YAML/JSONL/Markdown) — 경로는 항상 `$_JS_STATE` 또는 `JOBSTACK_STATE_DIR` 로
+- 상태 관리: `~/.jobstack/` (YAML/JSONL/Markdown) — 경로는 항상 `$_JS_STATE` 또는 `JOBSTACK_STATE_DIR` 로. 봇 러너는 상태 폴더를 따로 지정하고 `~/` 쓰기를 막으므로 `~/.jobstack` 을 직접 쓰면 봇에서 실패한다
 - 설정 관리: `bin/jobstack-config` (get/set/list)
 - 결정적 스크립트 계층(`bin/`): 상태 파일은 스킬이 손으로 쓰지 않고 스크립트가 쓴다 — `jobstack-tracker`(지원 현황), `jobstack-exp.mjs`(경험 카드), `jobstack-defense-map.mjs`(방어맵), `jobstack-ats-match`(키워드 매칭률), `jobstack-retro-stats`(회고 집계), `jobstack-fetch-diag`(수집 진단 집계), `hwpx2md.py`(한글 문서 변환), `md2docx.mjs`(pandoc 없는 docx 폴백), `jobstack-cron`(공고 모니터링 반복 실행·cron/launchd 등록), `jobstack-learn`(운영 학습 로그 — 메타만), `jobstack-netpay`(4대보험 근로자 부담분·최저임금 하한 — 법정 값은 `bin/data/statutory-<연도>.json` 에 출처·확인일과 함께 두고, 없는 시점은 계산을 거부), `package-skill.sh`(claude.ai/Cowork 업로드 zip), `release.sh`(버전 파일·CHANGELOG 검사 후 주석 태그와 GitHub 릴리스 생성 — `.github/workflows/release.yml` 수동 실행이 호출). `test/test-script-layer.sh` 가 직접 편집 지시를 잡는다
 - 서브에이전트: `agents/researcher.md` — company-research·salary·strategy 가 Agent 도구로 소스별 병렬 리서치를 맡긴다(JSON 반환 계약, 출처·기준일 필수)
@@ -35,8 +35,13 @@
 3. `install.sh` 의 `SKILL_DIRS`, `test/test-preambles.sh` 의 `SKILLS`, `.claude-plugin/plugin.json` 의 `skills` 에 추가
 4. `test/run-integration-test.sh` 로 린트 전체 통과 확인(SKILL.md 300줄 이하·프론트매터 필수 키 포함)
 
+## 되돌릴 수 없는 일
+
+커밋하지 않은 작업 버리기, 강제 push, 태그·릴리스 만들기, PR 머지, 원본 저장소(`thesun4sky/jobstack`)에 push·PR·댓글 남기기, `jobstack-cron install`(실제 crontab·launchd 를 고친다)은 되돌리기 어려우므로 하지 않고 사용자에게 맡긴다. PR 은 이 포크의 `main` 으로 연다.
+
 ## 테스트
 
+- **끝내기 전에 `bash scripts/check.sh`** — 아래 테스트를 빈 HOME 에서 동시에 돌린다(통합 테스트·eval 제외). 클라우드 세션의 Stop 훅과 CI 의 `check` 작업이 같은 스크립트를 쓴다. 동작 확인은 `verify` 스킬
 - `test/run-integration-test.sh` — 린트 전체 + 설치·뷰어·상태 파일 검사 (CI 는 격리된 HOME 에서 실행)
 - `test/test-preambles.sh` — 프리앰블 격리 실행(심링크 경로 주입) · `test/test-skill-refs.sh` — 참조 경로·생성 파일 드리프트·봇 마커
 - `test/lint-conventions.sh` — AI 만능 표현·금지 표현·시장 수치·검색어 예시의 고정 연도 · `test/test-command-style.sh` · `test/test-no-home-paths.sh` · `test/run-golden.sh`
@@ -57,4 +62,4 @@
 - 모든 프롬프트는 한국어 (YAML 키는 영어)
 - 기술 용어는 영어 혼용 (ATS, NCS, STAR 등)
 - AI 만능 표현 금지: "다각적", "포괄적", "심층적", "혁신적", "체계적"
-- 사용자 노출 명령은 언더스코어 표기 (`templates/BOT-COMMAND-STYLE.md`)
+- 사용자 노출 명령은 언더스코어 표기 (`templates/BOT-COMMAND-STYLE.md`) — 텔레그램 봇이 하이픈 명령을 지원하지 않는다
