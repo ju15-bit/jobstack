@@ -142,7 +142,7 @@ for skill in $(skill_list); do
     echo "[FAIL] $skill: 프론트매터 정규화 실패 — $NORM" >&2; RC=4; rm -rf "$WORK"; continue
   fi
   # Claude Code 전용으로 알고 빼는 키 외의 것이 빠졌으면 알린다(조용한 유실 방지)
-  UNKNOWN=$(echo "$NORM" | sed -n 's/^dropped=\([^ ]*\).*/\1/p' | tr ',' '\n' | grep -vxE 'argument-hint|model|effort|' | tr '\n' ' ')
+  UNKNOWN=$(echo "$NORM" | sed -n 's/^dropped=\([^ ]*\).*/\1/p' | tr ',' '\n' | grep -vxE '(argument-hint|model|effort)?' | tr '\n' ' ')
   [ -z "${UNKNOWN// /}" ] || echo "[안내] $skill: 업로드용 프론트매터에서 뺀 키 — $UNKNOWN" >&2
   [ -d "$SRC/references" ] && cp -R "$SRC/references" "$WORK/$skill/"
   if [ -d "$SRC/scripts" ]; then mkdir -p "$WORK/$skill/scripts"; cp "$SRC/scripts/preamble.sh" "$WORK/$skill/scripts/" 2>/dev/null || true; fi
